@@ -1,0 +1,9 @@
+[package]
+name = "wordfreq"
+version = "1.0.0"
+edition = "2021"
+description = "Word frequency and text statistics analyzer"
+license = "MIT"
+
+[profile.release]
+opt-level = 3
