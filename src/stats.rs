@@ -27,20 +27,10 @@ pub struct Summary {
 }
 
 /// Count term frequencies, applying length/count filters and stopwords.
+/// `max_length` of 0 means no limit; for phrases it applies per word.
 /// `terms` are the tokens to count (words, bigrams or characters);
 /// `all_words` is the unfiltered word list used for the summary.
 pub fn frequencies(
-    terms: &[String],
-    stopwords: &HashSet<String>,
-    min_length: usize,
-    min_count: usize,
-) -> Vec<Entry> {
-    frequencies_limited(terms, stopwords, min_length, 0, min_count)
-}
-
-/// Like `frequencies`, with an optional maximum term length (0 = no limit).
-/// For phrases the length limit applies to each word in the phrase.
-pub fn frequencies_limited(
     terms: &[String],
     stopwords: &HashSet<String>,
     min_length: usize,
@@ -134,6 +124,7 @@ mod tests {
             &terms(&["b", "a", "b", "c", "a", "b"]),
             &HashSet::new(),
             1,
+            0,
             1,
         );
         assert_eq!(entries[0], Entry { term: "b".into(), count: 3 });
@@ -144,21 +135,21 @@ mod tests {
     #[test]
     fn filters_apply() {
         let stop: HashSet<String> = ["the".to_string()].into_iter().collect();
-        let entries = frequencies(&terms(&["the", "cat", "cat", "a", "dog"]), &stop, 2, 2);
+        let entries = frequencies(&terms(&["the", "cat", "cat", "a", "dog"]), &stop, 2, 0, 2);
         assert_eq!(entries, vec![Entry { term: "cat".into(), count: 2 }]);
     }
 
     #[test]
     fn bigram_stopword_filter() {
         let stop: HashSet<String> = ["the".to_string()].into_iter().collect();
-        let entries = frequencies(&terms(&["the cat", "cat sat", "cat sat"]), &stop, 1, 1);
+        let entries = frequencies(&terms(&["the cat", "cat sat", "cat sat"]), &stop, 1, 0, 1);
         assert_eq!(entries.len(), 1);
         assert_eq!(entries[0].term, "cat sat");
     }
 
     #[test]
     fn max_length_filter() {
-        let entries = frequencies_limited(
+        let entries = frequencies(
             &terms(&["cat", "elephant", "cat", "dog"]),
             &HashSet::new(),
             1,
