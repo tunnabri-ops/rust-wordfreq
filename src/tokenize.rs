@@ -42,6 +42,14 @@ pub fn bigrams(words: &[String]) -> Vec<String> {
         .collect()
 }
 
+/// Consecutive three-word phrases, joined with single spaces.
+pub fn trigrams(words: &[String]) -> Vec<String> {
+    words
+        .windows(3)
+        .map(|w| format!("{} {} {}", w[0], w[1], w[2]))
+        .collect()
+}
+
 /// Individual characters (letters and digits only), as one-char strings.
 pub fn characters(text: &str, case_sensitive: bool) -> Vec<String> {
     let mut out = Vec::new();
@@ -110,6 +118,9 @@ mod tests {
         let w = words("a b c", false);
         assert_eq!(bigrams(&w), vec!["a b", "b c"]);
         assert_eq!(characters("a B!", false), vec!["a", "b"]);
+        let w = words("a b c d", false);
+        assert_eq!(trigrams(&w), vec!["a b c", "b c d"]);
+        assert!(trigrams(&words("a b", false)).is_empty());
     }
 
     #[test]

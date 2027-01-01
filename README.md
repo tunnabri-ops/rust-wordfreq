@@ -26,6 +26,7 @@ cargo build --release
 wordfreq article.txt
 wordfreq --top 50 --stopwords --min-length 3 book.txt
 cat notes.md | wordfreq --bigrams
+wordfreq --trigrams book.txt          # three-word phrases
 wordfreq --format csv essay.txt > frequencies.csv
 wordfreq --format json essay.txt
 wordfreq --summary essay.txt
@@ -67,6 +68,7 @@ reading time:     0.1 min
 | `--stopwords` | drop common English stopwords |
 | `--stopword-file F` | drop words from a file (one per line, `#` comments) |
 | `--bigrams` | count two-word phrases |
+| `--trigrams` | count three-word phrases |
 | `--chars` | count characters instead of words |
 | `--alphabetical` | sort A-Z instead of by frequency |
 | `--summary` | summary statistics only |

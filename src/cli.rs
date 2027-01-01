@@ -19,6 +19,7 @@ pub struct Options {
     pub stopwords: bool,
     pub stopword_file: Option<String>,
     pub bigrams: bool,
+    pub trigrams: bool,
     pub chars: bool,
     pub summary_only: bool,
     pub alphabetical: bool,
@@ -36,6 +37,7 @@ impl Default for Options {
             stopwords: false,
             stopword_file: None,
             bigrams: false,
+            trigrams: false,
             chars: false,
             summary_only: false,
             alphabetical: false,
@@ -74,6 +76,7 @@ pub fn usage() -> String {
          \x20 --stopwords          drop common English stopwords\n\
          \x20 --stopword-file F    drop words listed in F (one per line)\n\
          \x20 --bigrams            count two-word phrases instead of single words\n\
+         \x20 --trigrams           count three-word phrases instead of single words\n\
          \x20 --chars              count characters instead of words\n\
          \x20 --alphabetical       sort alphabetically instead of by frequency\n\
          \x20 --summary            print only the summary statistics\n\
@@ -134,6 +137,7 @@ pub fn parse_args(args: &[String]) -> Result<Options, CliError> {
             "--stopwords" => opts.stopwords = true,
             "--stopword-file" => opts.stopword_file = Some(take_value("--stopword-file")?),
             "--bigrams" => opts.bigrams = true,
+            "--trigrams" => opts.trigrams = true,
             "--chars" => opts.chars = true,
             "--alphabetical" => opts.alphabetical = true,
             "--summary" => opts.summary_only = true,
@@ -156,6 +160,16 @@ pub fn parse_args(args: &[String]) -> Result<Options, CliError> {
     if opts.bigrams && opts.chars {
         return Err(CliError::Message(
             "--bigrams and --chars cannot be combined".to_string(),
+        ));
+    }
+    if opts.trigrams && opts.chars {
+        return Err(CliError::Message(
+            "--trigrams and --chars cannot be combined".to_string(),
+        ));
+    }
+    if opts.bigrams && opts.trigrams {
+        return Err(CliError::Message(
+            "--bigrams and --trigrams cannot be combined".to_string(),
         ));
     }
     Ok(opts)
@@ -190,5 +204,7 @@ mod tests {
         assert!(parse_args(&args(&["--top", "many"])).is_err());
         assert!(parse_args(&args(&["--format", "yaml"])).is_err());
         assert!(parse_args(&args(&["--bigrams", "--chars"])).is_err());
+        assert!(parse_args(&args(&["--bigrams", "--trigrams"])).is_err());
+        assert!(parse_args(&args(&["--trigrams"])).unwrap().trigrams);
     }
 }

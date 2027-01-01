@@ -59,6 +59,8 @@ fn run(opts: &Options) -> Result<String, String> {
     let all_words = tokenize::words(&text, opts.case_sensitive);
     let terms: Vec<String> = if opts.chars {
         tokenize::characters(&text, opts.case_sensitive)
+    } else if opts.trigrams {
+        tokenize::trigrams(&all_words)
     } else if opts.bigrams {
         tokenize::bigrams(&all_words)
     } else {
