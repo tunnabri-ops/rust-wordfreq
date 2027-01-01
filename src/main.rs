@@ -50,6 +50,13 @@ fn run(opts: &Options) -> Result<String, String> {
     if opts.stopwords {
         stop.extend(stopwords::builtin());
     }
+    for word in &opts.exclude {
+        if opts.case_sensitive {
+            stop.insert(word.clone());
+        } else {
+            stop.insert(word.to_lowercase());
+        }
+    }
     if let Some(path) = &opts.stopword_file {
         let content = std::fs::read_to_string(path)
             .map_err(|e| format!("cannot read stopword file '{path}': {e}"))?;

@@ -20,6 +20,7 @@ pub struct Options {
     pub case_sensitive: bool,
     pub stopwords: bool,
     pub stopword_file: Option<String>,
+    pub exclude: Vec<String>,
     pub bigrams: bool,
     pub trigrams: bool,
     pub chars: bool,
@@ -39,6 +40,7 @@ impl Default for Options {
             case_sensitive: false,
             stopwords: false,
             stopword_file: None,
+            exclude: Vec::new(),
             bigrams: false,
             trigrams: false,
             chars: false,
@@ -79,6 +81,7 @@ pub fn usage() -> String {
          \x20 --case-sensitive     treat \"Word\" and \"word\" as different\n\
          \x20 --stopwords          drop common English stopwords\n\
          \x20 --stopword-file F    drop words listed in F (one per line)\n\
+         \x20 --exclude WORD       drop one word (repeatable)\n\
          \x20 --bigrams            count two-word phrases instead of single words\n\
          \x20 --trigrams           count three-word phrases instead of single words\n\
          \x20 --chars              count characters instead of words\n\
@@ -143,6 +146,7 @@ pub fn parse_args(args: &[String]) -> Result<Options, CliError> {
             "--case-sensitive" => opts.case_sensitive = true,
             "--stopwords" => opts.stopwords = true,
             "--stopword-file" => opts.stopword_file = Some(take_value("--stopword-file")?),
+            "--exclude" => opts.exclude.push(take_value("--exclude")?),
             "--bigrams" => opts.bigrams = true,
             "--trigrams" => opts.trigrams = true,
             "--chars" => opts.chars = true,
@@ -216,5 +220,7 @@ mod tests {
         assert!(parse_args(&args(&["--bigrams", "--trigrams"])).is_err());
         assert!(parse_args(&args(&["--trigrams"])).unwrap().trigrams);
         assert_eq!(parse_args(&args(&["--max-length", "4"])).unwrap().max_length, 4);
+        let o = parse_args(&args(&["--exclude", "cat", "--exclude=dog"])).unwrap();
+        assert_eq!(o.exclude, vec!["cat", "dog"]);
     }
 }

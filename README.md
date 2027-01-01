@@ -69,6 +69,7 @@ reading time:     0.1 min
 | `--case-sensitive` | `Word` and `word` count separately |
 | `--stopwords` | drop common English stopwords |
 | `--stopword-file F` | drop words from a file (one per line, `#` comments) |
+| `--exclude WORD` | drop one word (repeatable) |
 | `--bigrams` | count two-word phrases |
 | `--trigrams` | count three-word phrases |
 | `--chars` | count characters instead of words |
