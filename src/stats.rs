@@ -35,9 +35,24 @@ pub fn frequencies(
     min_length: usize,
     min_count: usize,
 ) -> Vec<Entry> {
+    frequencies_limited(terms, stopwords, min_length, 0, min_count)
+}
+
+/// Like `frequencies`, with an optional maximum term length (0 = no limit).
+/// For phrases the length limit applies to each word in the phrase.
+pub fn frequencies_limited(
+    terms: &[String],
+    stopwords: &HashSet<String>,
+    min_length: usize,
+    max_length: usize,
+    min_count: usize,
+) -> Vec<Entry> {
     let mut counts: HashMap<&str, usize> = HashMap::new();
     for term in terms {
         if term.chars().count() < min_length {
+            continue;
+        }
+        if max_length > 0 && term.split(' ').any(|w| w.chars().count() > max_length) {
             continue;
         }
         // For bigrams, drop the phrase if either word is a stopword.
@@ -139,6 +154,19 @@ mod tests {
         let entries = frequencies(&terms(&["the cat", "cat sat", "cat sat"]), &stop, 1, 1);
         assert_eq!(entries.len(), 1);
         assert_eq!(entries[0].term, "cat sat");
+    }
+
+    #[test]
+    fn max_length_filter() {
+        let entries = frequencies_limited(
+            &terms(&["cat", "elephant", "cat", "dog"]),
+            &HashSet::new(),
+            1,
+            3,
+            1,
+        );
+        assert_eq!(entries.len(), 2);
+        assert_eq!(entries[0], Entry { term: "cat".into(), count: 2 });
     }
 
     #[test]

@@ -14,6 +14,7 @@ pub struct Options {
     pub files: Vec<String>,
     pub top: usize,
     pub min_length: usize,
+    pub max_length: usize, // 0 = no limit
     pub min_count: usize,
     pub case_sensitive: bool,
     pub stopwords: bool,
@@ -32,6 +33,7 @@ impl Default for Options {
             files: Vec::new(),
             top: 20,
             min_length: 1,
+            max_length: 0,
             min_count: 1,
             case_sensitive: false,
             stopwords: false,
@@ -71,6 +73,7 @@ pub fn usage() -> String {
          Flags:\n\
          \x20 -n, --top N          show the N most frequent words (default 20, 0 = all)\n\
          \x20 --min-length N       ignore words shorter than N characters\n\
+         \x20 --max-length N       ignore words longer than N characters (0 = no limit)\n\
          \x20 --min-count N        ignore words occurring fewer than N times\n\
          \x20 --case-sensitive     treat \"Word\" and \"word\" as different\n\
          \x20 --stopwords          drop common English stopwords\n\
@@ -129,6 +132,9 @@ pub fn parse_args(args: &[String]) -> Result<Options, CliError> {
             "-n" | "--top" => opts.top = parse_number("--top", &take_value("--top")?)?,
             "--min-length" => {
                 opts.min_length = parse_number("--min-length", &take_value("--min-length")?)?
+            }
+            "--max-length" => {
+                opts.max_length = parse_number("--max-length", &take_value("--max-length")?)?
             }
             "--min-count" => {
                 opts.min_count = parse_number("--min-count", &take_value("--min-count")?)?
@@ -206,5 +212,6 @@ mod tests {
         assert!(parse_args(&args(&["--bigrams", "--chars"])).is_err());
         assert!(parse_args(&args(&["--bigrams", "--trigrams"])).is_err());
         assert!(parse_args(&args(&["--trigrams"])).unwrap().trigrams);
+        assert_eq!(parse_args(&args(&["--max-length", "4"])).unwrap().max_length, 4);
     }
 }

@@ -68,7 +68,7 @@ fn run(opts: &Options) -> Result<String, String> {
     };
     let total_terms = terms.len();
 
-    let mut entries = stats::frequencies(&terms, &stop, opts.min_length, opts.min_count);
+    let mut entries = stats::frequencies_limited(&terms, &stop, opts.min_length, opts.max_length, opts.min_count);
     if opts.alphabetical {
         stats::sort_alphabetically(&mut entries);
     }

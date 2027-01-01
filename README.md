@@ -63,6 +63,7 @@ reading time:     0.1 min
 |---|---|
 | `-n, --top N` | show N most frequent terms (default 20, 0 = all) |
 | `--min-length N` | ignore shorter words |
+| `--max-length N` | ignore words longer than N (0 = no limit) |
 | `--min-count N` | ignore terms below N occurrences |
 | `--case-sensitive` | `Word` and `word` count separately |
 | `--stopwords` | drop common English stopwords |
