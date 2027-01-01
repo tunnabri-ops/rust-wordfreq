@@ -78,6 +78,21 @@ pub fn render_csv(entries: &[Entry], total_terms: usize) -> String {
     out
 }
 
+pub fn render_tsv(entries: &[Entry], total_terms: usize) -> String {
+    let mut out = String::from("rank\tterm\tcount\tpercent\n");
+    for (i, e) in entries.iter().enumerate() {
+        // Terms never contain tabs (tokenizer splits on them), so no quoting.
+        out.push_str(&format!(
+            "{}\t{}\t{}\t{:.2}\n",
+            i + 1,
+            e.term,
+            e.count,
+            percent(e.count, total_terms)
+        ));
+    }
+    out
+}
+
 fn csv_field(value: &str) -> String {
     if value.contains([',', '"', '\n']) {
         format!("\"{}\"", value.replace('"', "\"\""))
@@ -174,6 +189,8 @@ mod tests {
         let json = render_json(&entries, 4, &summary);
         assert!(json.contains("\"term\": \"rust\""));
         assert!(json.contains("\"words\": 4"));
+        let tsv = render_tsv(&entries, 4);
+        assert!(tsv.starts_with("rank\tterm\tcount\tpercent\n1\trust\t3\t75.00\n"));
     }
 
     #[test]

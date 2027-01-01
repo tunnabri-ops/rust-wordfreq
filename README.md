@@ -2,7 +2,7 @@
 
 Word frequency and text statistics analyzer written in Rust, with no
 external crates. Counts words, two-word phrases (bigrams) or characters,
-filters stopwords, and reports as text, CSV or JSON. Unicode-aware
+filters stopwords, and reports as text, CSV, TSV or JSON. Unicode-aware
 tokenization, so Bengali, Arabic and accented text work correctly.
 
 ## Install
@@ -28,6 +28,7 @@ wordfreq --top 50 --stopwords --min-length 3 book.txt
 cat notes.md | wordfreq --bigrams
 wordfreq --trigrams book.txt          # three-word phrases
 wordfreq --format csv essay.txt > frequencies.csv
+wordfreq --format tsv essay.txt > frequencies.tsv
 wordfreq --format json essay.txt
 wordfreq --summary essay.txt
 wordfreq chapter1.txt chapter2.txt   # several files are combined
@@ -73,7 +74,7 @@ reading time:     0.1 min
 | `--chars` | count characters instead of words |
 | `--alphabetical` | sort A-Z instead of by frequency |
 | `--summary` | summary statistics only |
-| `--format FMT` | `text` (default), `csv` or `json` |
+| `--format FMT` | `text` (default), `csv`, `tsv` or `json` |
 
 Ties in frequency are broken alphabetically, so output is stable and
 diff-friendly.

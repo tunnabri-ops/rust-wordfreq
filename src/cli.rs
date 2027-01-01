@@ -6,6 +6,7 @@ use std::fmt;
 pub enum OutputFormat {
     Text,
     Csv,
+    Tsv,
     Json,
 }
 
@@ -83,7 +84,7 @@ pub fn usage() -> String {
          \x20 --chars              count characters instead of words\n\
          \x20 --alphabetical       sort alphabetically instead of by frequency\n\
          \x20 --summary            print only the summary statistics\n\
-         \x20 --format FMT         output format: text (default), csv, json\n\
+         \x20 --format FMT         output format: text (default), csv, tsv, json\n\
          \x20 -h, --help           show this help\n\
          \x20 -V, --version        show version\n\n\
          Examples:\n\
@@ -151,10 +152,11 @@ pub fn parse_args(args: &[String]) -> Result<Options, CliError> {
                 opts.format = match take_value("--format")?.as_str() {
                     "text" => OutputFormat::Text,
                     "csv" => OutputFormat::Csv,
+                    "tsv" => OutputFormat::Tsv,
                     "json" => OutputFormat::Json,
                     other => {
                         return Err(CliError::Message(format!(
-                            "--format: unknown format '{other}' (use text, csv or json)"
+                            "--format: unknown format '{other}' (use text, csv, tsv or json)"
                         )))
                     }
                 };
@@ -202,6 +204,7 @@ mod tests {
         let o = parse_args(&args(&["--top=7", "--format=json"])).unwrap();
         assert_eq!(o.top, 7);
         assert_eq!(o.format, OutputFormat::Json);
+        assert_eq!(parse_args(&args(&["--format", "tsv"])).unwrap().format, OutputFormat::Tsv);
     }
 
     #[test]

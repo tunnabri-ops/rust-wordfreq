@@ -80,6 +80,7 @@ fn run(opts: &Options) -> Result<String, String> {
     Ok(match opts.format {
         OutputFormat::Text => report::render_text(&entries, total_terms, &summary, opts.summary_only),
         OutputFormat::Csv => report::render_csv(&entries, total_terms),
+        OutputFormat::Tsv => report::render_tsv(&entries, total_terms),
         OutputFormat::Json => report::render_json(&entries, total_terms, &summary),
     })
 }
